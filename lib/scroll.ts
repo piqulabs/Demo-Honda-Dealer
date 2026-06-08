@@ -1,6 +1,6 @@
 export const NAVBAR_OFFSET = 72;
 
-export const NAV_SECTION_IDS = ["motor", "promo", "bengkel", "kontak"] as const;
+export const NAV_SECTION_IDS = ["motor", "promo", "bengkel", "lokasi", "kontak"] as const;
 
 export type NavSectionId = (typeof NAV_SECTION_IDS)[number];
 

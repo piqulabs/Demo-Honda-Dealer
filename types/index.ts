@@ -1,5 +1,7 @@
 export type MotorCategory = "matic" | "sport" | "cub" | "electric";
 
+export type MotorcycleFilter = "all" | MotorCategory;
+
 export interface NavLink {
   label: string;
   href: string;
@@ -13,6 +15,8 @@ export interface Motorcycle {
   name: string;
   category: MotorCategory;
   tagline: string;
+  description: string;
+  features: string[];
   priceOTR: number;
   startingDP: number;
   monthlyInstallment: number;
@@ -41,12 +45,17 @@ export interface Service {
 
 export interface Dealer {
   name: string;
+  brandLabel: string;
+  trustLabel: string;
   tagline: string;
   address: string;
   city: string;
-  phone: string;
+  phone?: string;
   whatsapp: string;
-  email: string;
+  email?: string;
+  instagram: string;
+  logoSrc: string;
+  showroomImage?: string;
   hours: {
     weekday: string;
     saturday: string;

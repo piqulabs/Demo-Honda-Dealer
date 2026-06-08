@@ -1,18 +1,24 @@
-import type { CategoryItem, NavLink } from "@/types";
+import type {
+  CategoryItem,
+  MotorCategory,
+  MotorcycleFilter,
+  NavLink,
+} from "@/types";
 
 export const NAV_LINKS: NavLink[] = [
   { label: "Motor", href: "#motor" },
   { label: "Promo", href: "#promo" },
   { label: "Bengkel", href: "#bengkel" },
+  { label: "Lokasi", href: "#lokasi" },
   { label: "Kontak", href: "#kontak" },
 ];
 
 export const TRUST_ITEMS = [
-  "Dealer Resmi Honda",
-  "Bengkel Resmi",
+  "Dealer Resmi Honda Sejak 1995",
   "Sparepart Original",
+  "Bengkel Resmi",
   "Konsultasi Kredit",
-  "Layanan Purna Jual",
+  "Fast WhatsApp Response",
 ] as const;
 
 export const CATEGORIES: CategoryItem[] = [
@@ -42,9 +48,17 @@ export const CATEGORIES: CategoryItem[] = [
   },
 ];
 
-export const CATEGORY_LABELS: Record<string, string> = {
+export const CATEGORY_LABELS: Record<MotorCategory, string> = {
   matic: "Matic",
   sport: "Sport",
   cub: "Cub",
   electric: "Electric",
 };
+
+export const MOTOR_FILTER_TABS: { value: MotorcycleFilter; label: string }[] = [
+  { value: "all", label: "All Motor" },
+  { value: "matic", label: "Matic" },
+  { value: "sport", label: "Sport" },
+  { value: "cub", label: "Cub" },
+  { value: "electric", label: "Electric" },
+];

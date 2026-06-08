@@ -14,6 +14,7 @@ import {
   type NavSectionId,
 } from "@/lib/scroll";
 import { cn } from "@/lib/utils";
+import { trackWhatsAppClick } from "@/lib/analytics/track";
 import type { NavLink } from "@/types";
 
 function MenuIcon({ className }: { className?: string }) {
@@ -37,12 +38,14 @@ function NavAnchor({
   label,
   isActive,
   onNavigate,
+  darkNav,
   className,
 }: {
   href: string;
   label: string;
   isActive: boolean;
   onNavigate: (href: string) => void;
+  darkNav?: boolean;
   className?: string;
 }) {
   return (
@@ -54,8 +57,12 @@ function NavAnchor({
       }}
       aria-current={isActive ? "true" : undefined}
       className={cn(
-        "motion-nav-link text-sm font-medium transition-colors",
-        isActive ? "text-honda-red" : "text-foreground hover:text-honda-red",
+        "motion-nav-link nav-link-item font-medium transition-colors",
+        isActive
+          ? "text-honda-red"
+          : darkNav
+            ? "text-white/80 hover:text-white"
+            : "text-foreground/80 hover:text-honda-red",
         className,
       )}
     >
@@ -65,15 +72,17 @@ function NavAnchor({
 }
 
 export function Navbar({
-  dealerName,
+  brandLabel,
+  trustLabel,
   logoSrc,
   phone,
   navLinks,
   whatsappUrl,
 }: {
-  dealerName: string;
+  brandLabel: string;
+  trustLabel: string;
   logoSrc: string;
-  phone: string;
+  phone?: string;
   navLinks: NavLink[];
   whatsappUrl: string;
 }) {
@@ -152,30 +161,36 @@ export function Navbar({
     return id !== null && id === activeSection;
   };
 
+  const darkNav = !scrolled;
+
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 border-b border-border transition-[background-color,box-shadow,backdrop-filter] duration-500 ease-out",
-        scrolled ? "bg-background/90 shadow-sm backdrop-blur-md" : "bg-background",
+        "sticky top-0 z-50 border-b transition-[background-color,box-shadow,backdrop-filter,border-color] duration-500 ease-out",
+        scrolled
+          ? "nav-glass border-border/60"
+          : "nav-glass-dark border-white/5",
       )}
     >
       <Container>
-        <div className="hidden h-16 items-center lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-8">
-          <Link href="/" className="flex items-center gap-3">
+        <div className="hidden h-[4.25rem] items-center lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-10 xl:gap-12">
+          <Link href="/" className="nav-brand-lockup flex items-center transition-opacity hover:opacity-90">
             <Image
               src={logoSrc}
-              alt={dealerName}
+              alt={brandLabel}
               width={44}
               height={44}
-              className="size-11 rounded object-cover"
+              className={cn("size-10 rounded-md object-cover ring-1", darkNav ? "ring-white/12" : "ring-black/8")}
             />
-            <div className="leading-tight">
-              <p className="text-sm font-bold text-foreground">{dealerName}</p>
-              <p className="text-xs text-honda-red">Dealer Resmi Honda</p>
+            <div className="leading-snug">
+              <p className={cn("nav-brand-name text-sm font-semibold", darkNav ? "text-white" : "text-foreground")}>
+                {brandLabel}
+              </p>
+              <p className="nav-brand-tag text-[11px] font-medium uppercase text-honda-red">{trustLabel}</p>
             </div>
           </Link>
 
-          <nav className="flex items-center gap-8" aria-label="Navigasi utama">
+          <nav className="flex items-center gap-9 xl:gap-11" aria-label="Navigasi utama">
             {navLinks.map((link) => (
               <NavAnchor
                 key={link.href}
@@ -183,30 +198,45 @@ export function Navbar({
                 label={link.label}
                 isActive={isLinkActive(link.href)}
                 onNavigate={handleNavigate}
+                darkNav={darkNav}
               />
             ))}
           </nav>
 
-          <div className="flex items-center justify-end gap-4">
-            <a
-              href={`tel:${phone}`}
-              className="motion-nav-link text-sm font-medium text-foreground hover:text-honda-red"
-            >
-              {phone}
-            </a>
+          <div className="flex items-center justify-end gap-5">
+            {phone && (
+              <a
+                href={`tel:${phone}`}
+                className={cn(
+                  "motion-nav-link nav-phone text-sm font-medium",
+                  darkNav ? "text-white/70 hover:text-white" : "text-foreground/75 hover:text-honda-red",
+                )}
+              >
+                {phone}
+              </a>
+            )}
+            {phone && (
+              <span
+                className={cn("nav-actions-divider hidden sm:block", !darkNav && "nav-actions-divider-light")}
+                aria-hidden="true"
+              />
+            )}
             <WhatsAppButton
               href={whatsappUrl}
               label="Hubungi Sales WhatsApp"
               size="sm"
-              className="motion-nav-cta"
+              placement="navbar_desktop"
+              className="motion-nav-cta shrink-0"
             />
           </div>
         </div>
 
-        <div className="flex h-14 items-center justify-between lg:hidden">
-          <Link href="/" className="flex items-center gap-2">
-            <Image src={logoSrc} alt={dealerName} width={36} height={36} className="size-9 rounded object-cover" />
-            <span className="text-sm font-bold">Dealer Resmi Honda</span>
+        <div className="flex h-[3.75rem] items-center justify-between lg:hidden">
+          <Link href="/" className="nav-brand-lockup flex items-center">
+            <Image src={logoSrc} alt={brandLabel} width={36} height={36} className={cn("size-9 rounded-md object-cover ring-1", darkNav ? "ring-white/12" : "ring-black/8")} />
+            <span className={cn("nav-brand-name text-sm font-semibold", darkNav ? "text-white" : "text-foreground")}>
+              {brandLabel}
+            </span>
           </Link>
           <div className="flex items-center gap-2">
             <WhatsAppButton
@@ -214,11 +244,17 @@ export function Navbar({
               label="Hubungi Sales WhatsApp"
               size="sm"
               iconOnly
+              placement="navbar_mobile_icon"
               className="motion-nav-cta"
             />
             <button
               type="button"
-              className="inline-flex size-9 items-center justify-center rounded border border-border"
+              className={cn(
+                "inline-flex size-11 min-h-11 min-w-11 items-center justify-center rounded-lg border transition-colors",
+                darkNav
+                  ? "border-white/15 bg-white/5 text-white hover:bg-white/10"
+                  : "border-border/80 bg-background hover:bg-muted",
+              )}
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
               aria-label={open ? "Tutup menu" : "Buka menu"}
@@ -228,8 +264,8 @@ export function Navbar({
           </div>
         </div>
 
-        <div className={cn("border-t border-border pb-4 lg:hidden", open ? "block" : "hidden")}>
-          <nav className="flex flex-col gap-1 pt-3">
+        <div className={cn("border-t pb-5 lg:hidden", darkNav ? "border-white/8" : "border-border", open ? "block" : "hidden")}>
+          <nav className="flex flex-col gap-0.5 pt-4">
             {navLinks.map((link) => (
               <NavAnchor
                 key={link.href}
@@ -237,16 +273,29 @@ export function Navbar({
                 label={link.label}
                 isActive={isLinkActive(link.href)}
                 onNavigate={handleNavigate}
+                darkNav={darkNav}
                 className="px-2 py-2.5"
               />
             ))}
-            <a
-              href={`tel:${phone}`}
-              className="motion-nav-link px-2 py-2.5 text-sm font-medium text-foreground hover:text-honda-red"
+            {phone && (
+              <a
+                href={`tel:${phone}`}
+                className={cn(
+                  "motion-nav-link px-2 py-2.5 text-sm font-medium",
+                  darkNav ? "text-white/85 hover:text-white" : "text-foreground hover:text-honda-red",
+                )}
+              >
+                {phone}
+              </a>
+            )}
+            <Button
+              href={whatsappUrl}
+              external
+              variant="whatsapp"
+              fullWidth
+              className="motion-nav-cta mt-2"
+              onClick={() => trackWhatsAppClick("navbar_mobile_menu")}
             >
-              {phone}
-            </a>
-            <Button href={whatsappUrl} external variant="whatsapp" fullWidth className="motion-nav-cta mt-2">
               Hubungi Sales WhatsApp
             </Button>
           </nav>

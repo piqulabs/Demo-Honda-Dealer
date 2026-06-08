@@ -1,4 +1,8 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
+import type { WhatsAppPlacement } from "@/lib/analytics/events";
+import { trackPromoClick, trackWhatsAppClick } from "@/lib/analytics/track";
 import { cn } from "@/lib/utils";
 
 function WhatsAppIcon({ className }: { className?: string }) {
@@ -16,6 +20,11 @@ export function WhatsAppButton({
   fullWidth,
   iconOnly,
   className,
+  placement,
+  motorId,
+  motorName,
+  promoId,
+  promoTitle,
 }: {
   href: string;
   label?: string;
@@ -23,7 +32,24 @@ export function WhatsAppButton({
   fullWidth?: boolean;
   iconOnly?: boolean;
   className?: string;
+  placement: WhatsAppPlacement;
+  motorId?: string;
+  motorName?: string;
+  promoId?: string;
+  promoTitle?: string;
 }) {
+  const handleClick = () => {
+    trackWhatsAppClick(placement, {
+      motorId,
+      motorName,
+      promoId,
+      promoTitle,
+    });
+    if (promoId && promoTitle) {
+      trackPromoClick({ id: promoId, title: promoTitle });
+    }
+  };
+
   return (
     <Button
       href={href}
@@ -33,6 +59,7 @@ export function WhatsAppButton({
       fullWidth={fullWidth}
       className={cn(iconOnly && "aspect-square px-0", className)}
       aria-label={iconOnly ? label : undefined}
+      onClick={handleClick}
     >
       <WhatsAppIcon className={cn(iconOnly ? "size-5" : "size-4 shrink-0")} />
       {!iconOnly && label}

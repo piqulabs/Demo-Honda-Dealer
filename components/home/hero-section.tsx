@@ -2,29 +2,6 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { WhatsAppButton } from "@/components/ui/whatsapp-button";
-import { cn } from "@/lib/utils";
-
-const TRUST_SIGNALS = [
-  { label: "Dealer Resmi Honda", badge: true },
-  { label: "Simulasi Kredit Tersedia", badge: false },
-  { label: "Stok Update", badge: false },
-  { label: "Konsultasi Gratis", badge: false },
-] as const;
-
-function CheckIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.5"
-      className={className}
-      aria-hidden="true"
-    >
-      <path d="M20 6 9 17l-5-5" />
-    </svg>
-  );
-}
 
 export function HeroSection({
   headline,
@@ -42,68 +19,61 @@ export function HeroSection({
   whatsappUrl: string;
 }) {
   return (
-    <section className="relative overflow-hidden border-b border-border bg-background">
-      <div className="hero-section-bg pointer-events-none absolute inset-0" aria-hidden="true" />
+    <section className="hero-premium relative flex min-h-[100svh] flex-col">
+      <div className="hero-premium-bg" aria-hidden="true" />
+      <div className="hero-premium-ambient" aria-hidden="true" />
+      <div className="hero-premium-grain" aria-hidden="true" />
+      <div className="hero-premium-vignette" aria-hidden="true" />
 
-      <Container className="relative z-10 grid items-center gap-10 py-10 md:grid-cols-2 md:gap-12 md:py-16">
-        <div className="order-2 space-y-7 md:order-1">
-          <div className="space-y-5">
-            <h1 className="text-4xl font-extrabold leading-[1.1] tracking-tight text-foreground md:text-5xl lg:text-[3.25rem]">
+      <Container className="relative z-10 flex flex-1 flex-col justify-end pb-16 pt-32 sm:pb-20 sm:pt-36 lg:justify-center lg:pb-28 lg:pt-40">
+        <div className="grid items-end gap-12 lg:grid-cols-[minmax(0,42%)_minmax(0,58%)] lg:items-center lg:gap-16 xl:gap-20">
+          <div className="hero-premium-copy order-2 lg:order-1">
+            <div className="hero-premium-accent" aria-hidden="true" />
+
+            <h1 className="hero-premium-display mt-12 text-[2.625rem] font-semibold leading-[0.96] tracking-[-0.025em] text-white sm:text-5xl lg:mt-14 lg:text-[3.5rem] xl:text-[4.25rem]">
               {headline}
             </h1>
-            <p className="max-w-lg text-base leading-relaxed text-muted-foreground md:text-lg">
+
+            <p className="hero-premium-lead mt-8 max-w-md text-base leading-[1.75] text-white/55 sm:text-lg lg:mt-10 lg:max-w-lg lg:text-xl lg:leading-8">
               {subheadline}
             </p>
 
-            <ul className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3">
-              {TRUST_SIGNALS.map((item, index) => (
-                <li
-                  key={item.label}
-                  className={cn(
-                    "motion-hero-badge flex items-center gap-2 text-sm font-medium",
-                    `motion-hero-badge-${index}`,
-                    item.badge
-                      ? "col-span-2 w-fit rounded-md border border-honda-red/25 bg-honda-red/5 px-3 py-2 text-honda-red sm:col-span-1"
-                      : "rounded-md border border-border bg-muted/50 px-3 py-2 text-foreground",
-                  )}
-                >
-                  <CheckIcon
-                    className={cn(
-                      "size-4 shrink-0",
-                      item.badge ? "text-honda-red" : "text-stock",
-                    )}
-                  />
-                  {item.label}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Button href={catalogHref} size="lg" fullWidth className="motion-btn-lift sm:w-auto">
-              Lihat Katalog Motor
-            </Button>
-            <WhatsAppButton href={whatsappUrl} size="lg" fullWidth className="motion-btn-lift sm:w-auto" />
-          </div>
-        </div>
-
-        <div className="relative order-1 aspect-[4/3] md:order-2 md:aspect-square">
-          <div className="hero-image-glow" aria-hidden="true" />
-          <div className="hero-image-floor" aria-hidden="true" />
-          <div className="hero-image-frame">
-            <div className="motion-float relative z-[2] h-full w-full">
-              <Image
-                src={imageSrc}
-                alt={imageAlt}
-                fill
-                priority
-                className="hero-image-product relative z-[2] object-contain p-4 md:p-6"
-                sizes="(max-width: 768px) 100vw, 50vw"
+            <div className="hero-premium-actions mt-14 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4 lg:mt-16">
+              <WhatsAppButton
+                href={whatsappUrl}
+                size="lg"
+                placement="hero"
+                className="motion-btn-lift hero-cta-whatsapp h-12 px-8 sm:min-w-[220px]"
               />
+              <Button
+                href={catalogHref}
+                variant="outline"
+                size="md"
+                className="motion-btn-lift hero-cta-secondary h-11 px-6 text-sm font-medium sm:min-w-[200px]"
+              >
+                Lihat Katalog Motor
+              </Button>
+            </div>
+          </div>
+
+          <div className="hero-premium-visual order-1 lg:order-2">
+            <div className="hero-premium-visual-inner">
+              <div className="hero-premium-image-frame">
+                <Image
+                  src={imageSrc}
+                  alt={imageAlt}
+                  fill
+                  priority
+                  className="hero-premium-image object-contain object-center"
+                  sizes="(max-width: 1024px) 90vw, 52vw"
+                />
+              </div>
             </div>
           </div>
         </div>
       </Container>
+
+      <div className="hero-premium-fade" aria-hidden="true" />
     </section>
   );
 }

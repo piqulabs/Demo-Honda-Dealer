@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { getSectionIdFromHref, scrollToSection } from "@/lib/scroll";
 import { cn } from "@/lib/utils";
 
 const variants = {
@@ -27,7 +30,8 @@ type ButtonProps = {
   fullWidth?: boolean;
   className?: string;
   children: React.ReactNode;
-} & React.ButtonHTMLAttributes<HTMLButtonElement>;
+} & React.ButtonHTMLAttributes<HTMLButtonElement> &
+  React.AnchorHTMLAttributes<HTMLAnchorElement>;
 
 export function Button({
   variant = "primary",
@@ -37,10 +41,11 @@ export function Button({
   fullWidth,
   className,
   children,
+  onClick,
   ...props
 }: ButtonProps) {
   const classes = cn(
-    "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+    "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
     variants[variant],
     sizes[size],
     fullWidth && "w-full",
@@ -48,15 +53,48 @@ export function Button({
   );
 
   if (href) {
-    if (external) {
+    const sectionId = getSectionIdFromHref(href);
+
+    if (sectionId) {
       return (
-        <a href={href} className={classes} target="_blank" rel="noopener noreferrer">
+        <a
+          href={href}
+          className={classes}
+          onClick={(event) => {
+            event.preventDefault();
+            scrollToSection(sectionId);
+            onClick?.(event);
+          }}
+        >
           {children}
         </a>
       );
     }
-    return <Link href={href} className={classes}>{children}</Link>;
+
+    if (external) {
+      return (
+        <a
+          href={href}
+          className={classes}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={onClick}
+        >
+          {children}
+        </a>
+      );
+    }
+
+    return (
+      <Link href={href} className={classes} onClick={onClick}>
+        {children}
+      </Link>
+    );
   }
 
-  return <button className={classes} {...props}>{children}</button>;
+  return (
+    <button className={classes} onClick={onClick} {...props}>
+      {children}
+    </button>
+  );
 }

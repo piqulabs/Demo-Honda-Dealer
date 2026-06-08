@@ -12,7 +12,7 @@ export function promoInquiryMessage(title: string): string {
 }
 
 export function generalInquiryMessage(): string {
-  return "Halo, saya ingin konsultasi pembelian motor Honda. Mohon bantuannya. Terima kasih.";
+  return "Halo, saya ingin konsultasi pembelian motor Honda di Honda Digital Center Jambi. Mohon bantuannya. Terima kasih.";
 }
 
 export function serviceInquiryMessage(): string {

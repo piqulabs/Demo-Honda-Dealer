@@ -1,26 +1,24 @@
-import { CategoryExplorer } from "@/components/home/category-explorer";
-import { FeaturedMotorcycles } from "@/components/home/featured-motorcycles";
+import { MotorCatalog } from "@/components/home/motor-catalog";
 import { HeroSection } from "@/components/home/hero-section";
 import { PromoSpotlight } from "@/components/home/promo-spotlight";
+import { SocialProof } from "@/components/home/social-proof";
 import { TrustBar } from "@/components/home/trust-bar";
+import { ShowroomLocation } from "@/components/home/showroom-location";
 import { WhatsAppCTA } from "@/components/home/whatsapp-cta";
 import { WorkshopOverview } from "@/components/home/workshop-overview";
 import { dealer } from "@/data/dealer";
-import { featuredMotorcycles, getCategoryCount } from "@/data/motorcycles";
+import { getCategoryCount, motorcycles } from "@/data/motorcycles";
 import { highlightPromos } from "@/data/promos";
 import { services } from "@/data/services";
-import type { MotorCategory } from "@/types";
 import {
-  buildWhatsAppUrl,
-  generalInquiryMessage,
-  serviceInquiryMessage,
-} from "@/lib/whatsapp";
+  getGeneralWhatsAppUrl,
+  getServiceWhatsAppUrl,
+} from "@/lib/dealer-contact";
+import type { MotorCategory } from "@/types";
 
 export default function HomePage() {
-  const whatsappUrl = buildWhatsAppUrl(
-    dealer.whatsapp,
-    generalInquiryMessage(),
-  );
+  const whatsappUrl = getGeneralWhatsAppUrl();
+  const serviceWhatsAppUrl = getServiceWhatsAppUrl();
 
   const categoryCounts = {
     matic: getCategoryCount("matic"),
@@ -32,30 +30,32 @@ export default function HomePage() {
   return (
     <>
       <HeroSection
-        headline="Dealer Resmi Honda di Bandung"
-        subheadline="Katalog motor lengkap, harga OTR transparan, dan bantuan pemilihan unit serta simulasi cicilan."
+        headline={dealer.brandLabel}
+        subheadline={`${dealer.trustLabel} — katalog motor lengkap, harga OTR transparan, dan bantuan pemilihan unit serta simulasi cicilan di Jambi.`}
         imageSrc="/images/hero/hondaPcx.webp"
-        imageAlt="Honda PCX — motor unggulan di showroom"
+        imageAlt={`Honda PCX — motor unggulan di ${dealer.brandLabel}`}
         catalogHref="#motor"
         whatsappUrl={whatsappUrl}
       />
-      <TrustBar />
-      <CategoryExplorer categoryCounts={categoryCounts} />
-      <FeaturedMotorcycles motorcycles={featuredMotorcycles} />
-      <PromoSpotlight promos={highlightPromos} />
+      <TrustBar whatsappUrl={whatsappUrl} />
+      <SocialProof whatsappUrl={whatsappUrl} />
+      <MotorCatalog
+        motorcycles={motorcycles}
+        categoryCounts={categoryCounts}
+        whatsappUrl={whatsappUrl}
+      />
+      <PromoSpotlight promos={highlightPromos} whatsappUrl={whatsappUrl} />
       <WorkshopOverview
         services={services}
-        bengkelHref="#bengkel"
-        whatsappUrl={buildWhatsAppUrl(
-          dealer.whatsapp,
-          serviceInquiryMessage(),
-        )}
+        whatsappUrl={serviceWhatsAppUrl}
         imageSrc="/images/workshop/mekanik.jpg"
       />
       <WhatsAppCTA
-        title="Butuh bantuan memilih motor?"
+        title="Siap Membawa Pulang Honda Impian Anda?"
+        description="Konsultasikan kebutuhan Anda dengan tim sales Honda Digital Center Jambi sekarang."
         whatsappUrl={whatsappUrl}
       />
+      <ShowroomLocation whatsappUrl={whatsappUrl} />
     </>
   );
 }

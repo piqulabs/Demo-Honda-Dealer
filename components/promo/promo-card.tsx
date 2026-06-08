@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { Card, CardContent } from "@/components/ui/card";
 import { WhatsAppButton } from "@/components/ui/whatsapp-button";
 import { formatPromoDate } from "@/lib/format";
 import type { Promo } from "@/types";
@@ -12,30 +11,40 @@ export function PromoCard({
   whatsappUrl: string;
 }) {
   return (
-    <Card className="group motion-card-lift overflow-hidden border-border">
-      <div className="relative aspect-[16/9] overflow-hidden bg-muted">
+    <article className="promo-campaign-card group overflow-hidden rounded-2xl">
+      <div className="promo-campaign-media relative aspect-[16/9] overflow-hidden md:aspect-[2/1]">
         <Image
           src={promo.image}
           alt={promo.title}
           fill
-          className="motion-img-zoom object-cover"
+          className="motion-img-zoom object-cover transition-transform duration-700 group-hover:scale-105"
           sizes="(max-width: 768px) 100vw, 50vw"
         />
-      </div>
-      <CardContent className="space-y-4 p-5">
-        <div className="space-y-1">
-          <h3 className="text-xl font-bold text-foreground">{promo.title}</h3>
-          <p className="text-sm text-muted-foreground">
-            Berlaku hingga {formatPromoDate(promo.validUntil)}
-          </p>
+        <div className="promo-campaign-overlay" aria-hidden="true" />
+        <div className="promo-campaign-scrim" aria-hidden="true" />
+
+        <div className="promo-campaign-content">
+          <div className="promo-campaign-copy">
+            <p className="promo-campaign-eyebrow">Program Promo</p>
+            <h3 className="promo-campaign-title">{promo.title}</h3>
+            <p className="promo-campaign-description">{promo.description}</p>
+            <p className="promo-campaign-validity">
+              Berlaku hingga {formatPromoDate(promo.validUntil)}
+            </p>
+          </div>
+          <div className="promo-campaign-actions">
+            <WhatsAppButton
+              href={whatsappUrl}
+              label="Hubungi Sales WhatsApp"
+              size="lg"
+              promoId={promo.id}
+              promoTitle={promo.title}
+              placement="promo_card"
+              className="motion-cta-glow h-12 px-8"
+            />
+          </div>
         </div>
-        <WhatsAppButton
-          href={whatsappUrl}
-          label="Hubungi Sales WhatsApp"
-          fullWidth
-          className="motion-cta-glow"
-        />
-      </CardContent>
-    </Card>
+      </div>
+    </article>
   );
 }

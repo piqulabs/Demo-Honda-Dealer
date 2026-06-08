@@ -1,62 +1,98 @@
 import Image from "next/image";
-import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { RevealOnScroll } from "@/components/ui/reveal-on-scroll";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { SubtleParallax } from "@/components/ui/subtle-parallax";
 import { WhatsAppButton } from "@/components/ui/whatsapp-button";
 import type { Service } from "@/types";
 
+const WORKSHOP_BENEFITS = [
+  "Teknisi Bersertifikat Honda",
+  "Sparepart Original",
+  "Booking via WhatsApp",
+  "Garansi Pengerjaan",
+] as const;
+
 export function WorkshopOverview({
   services,
-  bengkelHref,
   whatsappUrl,
   imageSrc,
 }: {
   services: Service[];
-  bengkelHref: string;
   whatsappUrl: string;
   imageSrc: string;
 }) {
   return (
-    <section id="bengkel" className="section-padding bg-muted scroll-mt-[4.5rem] lg:scroll-mt-20">
-      <Container>
-        <div className="grid items-center gap-10 md:grid-cols-2 md:gap-12">
-          <SubtleParallax className="relative aspect-[4/3] rounded-lg bg-background">
-            <Image
-              src={imageSrc}
-              alt="Bengkel resmi Honda"
-              fill
-              className="object-cover"
-              sizes="(max-width: 768px) 100vw, 50vw"
-            />
-          </SubtleParallax>
+    <section
+      id="bengkel"
+      className="workshop-section relative scroll-mt-[4.5rem] lg:scroll-mt-20"
+    >
+      <div className="workshop-section-glow" aria-hidden="true" />
 
-          <RevealOnScroll className="space-y-6">
-            <SectionHeading
-              title="Bengkel Resmi Honda"
-              description="Servis berkala, tune-up, dan penggantian suku cadang original Honda."
-              className="mb-0"
-            />
+      <Container className="relative workshop-section-inner">
+        <RevealOnScroll>
+          <SectionHeading
+            tone="dark"
+            title="Bengkel Resmi Honda"
+            description="Servis berkala, tune-up, dan suku cadang original — standar dealer resmi Honda."
+            className="workshop-section-heading"
+          />
+        </RevealOnScroll>
 
-            <ul className="space-y-3">
+        <RevealOnScroll delay={40}>
+          <ul className="workshop-benefit-grid" aria-label="Keunggulan bengkel">
+            {WORKSHOP_BENEFITS.map((benefit) => (
+              <li key={benefit} className="workshop-benefit-item">
+                <span className="workshop-benefit-check" aria-hidden="true">
+                  ✓
+                </span>
+                <span>{benefit}</span>
+              </li>
+            ))}
+          </ul>
+        </RevealOnScroll>
+
+        <RevealOnScroll delay={80}>
+          <div className="workshop-services">
+            <p className="workshop-services-label">Layanan tersedia</p>
+            <ul className="workshop-services-list">
               {services.map((service) => (
-                <li key={service.id} className="text-sm text-foreground">
-                  <span className="font-semibold">{service.title}</span>
-                  {" — "}
-                  <span className="text-muted-foreground">{service.description}</span>
+                <li key={service.id} className="workshop-service-item">
+                  <p className="workshop-service-title">{service.title}</p>
+                  <p className="workshop-service-desc">{service.description}</p>
                 </li>
               ))}
             </ul>
+          </div>
+        </RevealOnScroll>
 
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <WhatsAppButton href={whatsappUrl} label="Hubungi Sales WhatsApp" className="motion-btn-lift" />
-              <Button href={bengkelHref} variant="outline" className="motion-btn-lift">
-                Lihat Layanan Bengkel
-              </Button>
+        <RevealOnScroll delay={120}>
+          <div className="workshop-cta">
+            <WhatsAppButton
+              href={whatsappUrl}
+              label="Booking via WhatsApp"
+              size="lg"
+              placement="workshop"
+              className="motion-btn-lift hero-cta-whatsapp h-11 w-full min-w-[220px] px-7 sm:w-auto"
+            />
+          </div>
+        </RevealOnScroll>
+
+        <RevealOnScroll delay={160}>
+          <figure className="workshop-support-image">
+            <div className="workshop-support-image-frame">
+              <Image
+                src={imageSrc}
+                alt="Teknisi bengkel resmi Honda"
+                fill
+                className="object-cover"
+                sizes="(max-width: 768px) 80vw, 320px"
+              />
             </div>
-          </RevealOnScroll>
-        </div>
+            <figcaption className="workshop-support-caption">
+              Bengkel resmi Honda — standar servis dealer terpercaya
+            </figcaption>
+          </figure>
+        </RevealOnScroll>
       </Container>
     </section>
   );
